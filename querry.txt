@@ -1,0 +1,74 @@
+CREATE DATABASE fashionfusion;
+USE fashionfusion;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'user') DEFAULT 'user',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    gender ENUM('male', 'female') NOT NULL,
+    type ENUM('top', 'bottom') NOT NULL
+);
+
+CREATE TABLE items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    category_id INT,
+    price DECIMAL(10, 2) NOT NULL,
+    image_path VARCHAR(255) NOT NULL,
+    stock INT DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+);
+
+CREATE TABLE sales (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    item_id INT,
+    sold_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (item_id) REFERENCES items(id)
+);
+
+-- Insert default admin user (password: admin123)
+INSERT INTO users (username, password, role) 
+VALUES ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin');
+
+-- Insert categories
+INSERT INTO categories (name, gender, type) VALUES
+('Croptop', 'female', 'top'),
+('Sleeveless', 'female', 'top'),
+('Shirt', 'female', 'top'),
+('Pants', 'female', 'bottom'),
+('Short', 'female', 'bottom'),
+('Skirt', 'female', 'bottom'),
+('Longsleeve', 'male', 'top'),
+('Muscle Tees', 'male', 'top'),
+('Pants', 'male', 'bottom'),
+('Shorts', 'male', 'bottom');
+
+CREATE TABLE saved_outfits (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    top_item_id INT,
+    bottom_item_id INT,
+    name VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (top_item_id) REFERENCES items(id),
+    FOREIGN KEY (bottom_item_id) REFERENCES items(id)
+);
+
+CREATE TABLE favorite_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    item_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (item_id) REFERENCES items(id),
+    UNIQUE KEY unique_favorite (user_id, item_id)
+);
